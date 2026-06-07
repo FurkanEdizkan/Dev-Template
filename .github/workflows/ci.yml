@@ -1,0 +1,57 @@
+name: CI
+
+# The single gating workflow. Downstream automation (promote-to-main.yml) keys
+# off the workflow named "CI" and gates on its overall conclusion, so keep this
+# named "CI" and make every required check a job in here.
+#
+# Runs on every push/PR to `main` and `test` with no path filter — required
+# status checks must report on docs-only PRs too, or those PRs can't merge.
+
+on:
+  push:
+    branches: [main, test]
+  pull_request:
+    branches: [main, test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Repo hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: No merge conflict markers
+        run: |
+          if grep -RInE '^(<<<<<<<|>>>>>>>) ' --exclude-dir=.git .; then
+            echo "::error::Merge conflict markers found." >&2
+            exit 1
+          fi
+          echo "No conflict markers."
+
+      - name: No unfilled template placeholders
+        run: |
+          # On an uninitialized template copy (.template-marker still present)
+          # this check is skipped. Once scripts/init.sh has run, the marker is
+          # gone and any leftover placeholder fails CI. The pattern only matches
+          # ALL_CAPS tokens wrapped in double braces, so GitHub Actions
+          # expression syntax is ignored.
+          if [ -f .template-marker ]; then
+            echo "Uninitialized template — skipping placeholder check."
+            exit 0
+          fi
+          if grep -RInE '\{\{[A-Z0-9_]+\}\}' --exclude-dir=.git .; then
+            echo "::error::Unfilled template placeholders found — run scripts/init.sh or fill them in." >&2
+            exit 1
+          fi
+          echo "No template placeholders remaining."
+
+  # __STACK_JOBS__
+  # scripts/init.sh replaces the line above with one build/test job per language
+  # stack you select. Until then, "Repo hygiene" is the only required check.

@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # GitHub Actions used in our workflows. Grouped so action bumps land as a
+  # small handful of PRs instead of one-per-action. PRs target `test` so they
+  # flow through the same test -> main promotion chain as everything else.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    target-branch: test
+    commit-message:
+      prefix: "ci(deps)"
+      include: scope
+    labels:
+      - dependencies
+      - github-actions
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # __STACK_UPDATES__
+  # scripts/init.sh replaces the line above with a dependabot block for each
+  # language stack you select (npm, pip, gomod, cargo, …). Leave the marker
+  # in place until then.
