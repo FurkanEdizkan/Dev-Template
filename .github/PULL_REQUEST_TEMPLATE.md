@@ -2,7 +2,8 @@
   PR title MUST follow Conventional Commits, e.g.
     feat(api): add pagination to the list endpoint
     fix(ui): crash on empty results list
-  See docs/PR_GUIDELINES.md for the full checklist.
+  Branch name MUST follow Conventional Branches, e.g. feat/add-login.
+  See CONTRIBUTING.md for the full workflow.
 -->
 
 ## Summary

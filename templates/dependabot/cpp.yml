@@ -1,4 +1,0 @@
-  # Dependabot has no native C/C++ package ecosystem (vcpkg / Conan aren't
-  # supported), so there's no version-update block to add here. Bump C/C++
-  # dependencies manually or via submodule updates. The github-actions
-  # updates configured above still apply.

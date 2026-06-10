@@ -19,7 +19,7 @@ labels: bug
 
 ## Environment
 
-- {{PROJECT_NAME}} version / commit:
+- Project version / commit:
 - OS + version:
 - Runtime / toolchain version:
 

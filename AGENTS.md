@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Guidance for AI coding assistants (Claude Code, Cursor, Copilot, etc.) working
-in **{{PROJECT_NAME}}**. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
+in this repository. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The one rule that matters most
 
@@ -9,21 +9,27 @@ in **{{PROJECT_NAME}}**. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 `main` is promoted from `test` automatically once CI is green. See
 [docs/BRANCHING.md](docs/BRANCHING.md).
 
-## Conventions
+## Conventions (CI enforces these)
 
-- **Commits & PR titles**: [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
-  The PR title becomes the merge commit, and the Commitlint workflow rejects
+- **Conventional Branches**: name branches `<type>/<description>`, e.g.
+  `feat/add-login`, `fix/null-crash`. Types: `feat`, `fix`, `docs`, `style`,
+  `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- **Conventional Commits**: PR titles follow
+  [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+  The PR title becomes the merge commit; the Commitlint workflow rejects
   non-conforming titles.
 - **One logical change per PR.** Don't bundle unrelated refactors.
 - **Tests travel with code.** Every behavior change needs a test; every bug fix
   needs a regression test.
-- **Keep CI honest.** Run the project's lint + test commands before proposing a
-  change; they should match `.github/workflows/ci.yml`.
+- **Keep CI honest.** Build/test live in `scripts/ci.sh` (tool-agnostic — just
+  shell). CI runs it on every push/PR, so run `bash scripts/ci.sh` locally before
+  proposing a change. If it doesn't exist yet, `cp scripts/ci.sh.example
+  scripts/ci.sh` and add the project's commands.
 
 ## Where things live
 
 - Source code: _(describe the layout once the project takes shape)_
-- Docs: [`docs/`](docs/) — architecture, branching, PR guidelines, releases.
+- Docs: [`docs/`](docs/) — branching model and setup.
 - Static assets (logos, screenshots, diagrams): [`assets/`](assets/).
 - CI / automation: [`.github/workflows/`](.github/workflows/).
 
@@ -31,5 +37,5 @@ in **{{PROJECT_NAME}}**. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - [ ] Lint + tests pass locally.
 - [ ] New/changed behavior is covered by tests.
-- [ ] Docs updated if user-facing behavior changed.
+- [ ] Branch name is a valid Conventional Branch.
 - [ ] PR targets `test`; title is a valid Conventional Commit.

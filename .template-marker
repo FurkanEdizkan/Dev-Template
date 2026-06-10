@@ -1,8 +1,0 @@
-This file marks an uninitialized copy of the Dev-Template starter.
-
-Run `scripts/init.sh` to turn this copy into a real project. The init script
-removes this marker (and the templates/ folder and itself) when it finishes.
-
-Its presence is also what tells the CI "hygiene" job to skip the
-unfilled-placeholder check — so an uninitialized template stays green, while a
-generated project fails CI if any {{TOKEN}} was left behind.

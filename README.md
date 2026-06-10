@@ -1,96 +1,55 @@
-# Dev-Template
+<!-- Replace this README's content with your project's once you start building. -->
 
-A batteries-included **GitHub repository template** for starting any project on a
-solid footing: a two-trunk branching model with automated promotion, Conventional
-Commits enforcement, a Code of Conduct, license, security policy, issue/PR
-templates, Dependabot, CI, docs, and an assets folder — wired together and ready
-to instantiate with one script.
+# <your project>
 
-> This README is the template's landing page. When you run `scripts/init.sh` it
-> is **replaced** by your project's own README.
+> One-line description of what this project does and who it's for.
 
-## Quick start
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-1. Click **“Use this template” → “Create a new repository”** on GitHub (or copy
-   this folder into a fresh repo).
-2. Clone your new repo and run the bootstrap script:
+This repository started from a lean, clone-and-go template: simple CI, automated
+`test → main` promotion, Dependabot, and a small set of conventions that work for
+any stack and for both human and AI contributors. The template is tool-agnostic —
+it assumes nothing about your language or layout, so it fits a single app, a
+monorepo, backend + frontend, a desktop app, or a TUI equally well.
 
-   ```sh
-   ./scripts/init.sh
-   ```
+## Getting started
 
-   It asks for your project name, owner, description, contact, year, and which
-   language stacks you want, then:
-   - injects the matching `.gitignore`, CI jobs, and Dependabot blocks,
-   - replaces every `{{PLACEHOLDER}}` token,
-   - swaps this landing page for your project README,
-   - and deletes the template machinery (`templates/`, `.template-marker`, itself).
-
-   Non-interactive? `STACKS="go node" OWNER=me ./scripts/init.sh --yes`.
-
-3. Follow the printed **next steps** to finish wiring the automation (see
-   [docs/BRANCHING.md](docs/BRANCHING.md)):
-   - create and push the **`test`** branch,
-   - add the **`PROMOTE_TOKEN`** repository secret,
-   - turn on **branch protection** for `main`.
-
-## What you get
-
-### Branching — two trunks with automated promotion
-
-- **`main`** is stable; releases are tagged from it. Nobody PRs into it directly.
-- **`test`** is the integration branch; all contributor PRs target it.
-- When CI on `test` is green, [`promote-to-main.yml`](.github/workflows/promote-to-main.yml)
-  opens/refreshes a single `test → main` PR for a maintainer to merge.
-
-### Governance & conventions
-
-| File | Purpose |
-| ---- | ------- |
-| [`LICENSE`](LICENSE) | MIT (year + author filled at init) |
-| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, branching, PR workflow |
-| [`SECURITY.md`](SECURITY.md) | Private vulnerability reporting |
-| [`CHANGELOG.md`](CHANGELOG.md) | Keep a Changelog + SemVer |
-| [`AGENTS.md`](AGENTS.md) | Conventions for AI coding assistants |
-| [`.commitlintrc.yaml`](.commitlintrc.yaml) | Conventional Commits rules |
-| [`.editorconfig`](.editorconfig) / [`.gitattributes`](.gitattributes) | Consistent formatting & line endings |
-
-### Automation (`.github/`)
-
-- **`workflows/ci.yml`** — the single gating `CI` workflow: a language-agnostic
-  hygiene job plus one build/test job per stack you pick.
-- **`workflows/commitlint.yml`** — validates every PR title.
-- **`workflows/promote-to-main.yml`** — the `test → main` promotion bot.
-- **`dependabot.yml`**, **issue templates**, **PR template**.
-
-### Docs & assets
-
-- [`docs/`](docs/) — [Architecture](docs/ARCHITECTURE.md),
-  [Branching](docs/BRANCHING.md), [PR guidelines](docs/PR_GUIDELINES.md),
-  [Releases](docs/RELEASES.md).
-- [`assets/`](assets/) — `logo/`, `screenshots/`, `diagrams/` with conventions.
-
-## Supported stacks
-
-`node` · `python` · `go` · `rust` · `cpp` — each contributes a `.gitignore`
-section, a guarded CI job (stays green until you add its manifest), and a
-Dependabot block. Pick any combination (or none) at init time.
-
-## Repository layout
-
-```text
-.
-├── .github/            workflows, issue/PR templates, dependabot
-├── docs/               architecture, branching, PR guidelines, releases
-├── assets/             logo / screenshots / diagrams
-├── templates/          stack fragments + project README (removed by init.sh)
-├── scripts/init.sh     the bootstrap script (removes itself when done)
-├── LICENSE  CODE_OF_CONDUCT.md  CONTRIBUTING.md  SECURITY.md  CHANGELOG.md
-└── .editorconfig  .gitattributes  .gitignore  .commitlintrc.yaml  AGENTS.md
+```sh
+git clone https://github.com/<owner>/<repo>.git
+cd <repo>
+git checkout test                 # always branch off test, never main
+git switch -c feat/my-first-thing # Conventional Branch name
 ```
+
+Add your project in whatever language and layout you like. To wire up build/test,
+copy the CI entrypoint and fill in your commands:
+
+```sh
+cp scripts/ci.sh.example scripts/ci.sh
+# edit scripts/ci.sh — it's just shell: build, lint, and test your sub-projects
+```
+
+CI runs `scripts/ci.sh` on every push/PR (so **local == CI**). Until you add it,
+CI is a green no-op — an empty repo passes with nothing to configure.
+
+## How it works
+
+- **Two branches.** `main` is stable; `test` is integration. You branch off
+  `test` and open PRs into `test`. When CI on `test` is green, a workflow opens
+  an automated PR promoting `test → main`. See [docs/BRANCHING.md](docs/BRANCHING.md).
+- **Two rules, enforced in CI.**
+  - **Conventional Commits** — PR titles are validated (the title becomes the
+    merge commit). See [`.commitlintrc.yaml`](.commitlintrc.yaml).
+  - **Conventional Branches** — branch names follow `<type>/<description>`
+    (e.g. `feat/add-login`, `fix/null-crash`).
+- **Repo hygiene** — CI rejects leftover merge-conflict markers.
+
+## Contributing
+
+Humans: see [CONTRIBUTING.md](CONTRIBUTING.md). AI agents: see [AGENTS.md](AGENTS.md).
 
 ## License
 
-The template itself is offered under the [MIT License](LICENSE); your generated
-project starts from the same license (swap it if you prefer another).
+[MIT](LICENSE).

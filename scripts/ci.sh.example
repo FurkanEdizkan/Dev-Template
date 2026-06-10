@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Your project's single CI entrypoint.
+#
+# Copy this file to `scripts/ci.sh` and put your real build/test commands below.
+# Once `scripts/ci.sh` exists, the CI workflow (.github/workflows/ci.yml) runs it
+# on every push/PR to `main` and `test`. Until then, CI is a green no-op.
+#
+#   cp scripts/ci.sh.example scripts/ci.sh
+#   chmod +x scripts/ci.sh        # optional; CI runs it with `bash scripts/ci.sh`
+#
+# Goal: "local == CI". Run `bash scripts/ci.sh` locally and you've reproduced
+# exactly what CI does. This file is intentionally tool-agnostic — it's just a
+# shell script, so it works for any language, framework, or layout (a single
+# app, a monorepo, backend + frontend, a desktop app, a TUI, …). Install
+# whatever you need, then build, lint, and test your sub-projects.
+#
+# CI runs this on `ubuntu-latest` after `actions/checkout`, from the repo root.
+
+set -euo pipefail
+
+echo "==> CI starting in $(pwd)"
+
+# ---------------------------------------------------------------------------
+# Examples — delete the ones you don't need, fill in the rest.
+# ---------------------------------------------------------------------------
+
+# A single project at the repo root:
+#
+#   npm ci
+#   npm run lint
+#   npm run build
+#   npm test
+
+# A monorepo with separate sub-projects — run each in its own directory:
+#
+#   echo "==> backend"
+#   ( cd backend && go build ./... && go test ./... )
+#
+#   echo "==> frontend"
+#   ( cd frontend && npm ci && npm run lint && npm run build && npm test )
+
+# Anything goes — it's just shell. Install toolchains, spin up services,
+# run integration tests, etc. Keep each step loud (echo a header) so CI logs
+# are easy to read, and let `set -e` fail the run on the first error.
+
+echo "==> CI finished OK"

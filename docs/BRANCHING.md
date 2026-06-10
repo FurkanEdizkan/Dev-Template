@@ -1,6 +1,6 @@
 # Branching model
 
-{{PROJECT_NAME}} uses a **two-trunk** model: a stable `main` and an integration
+This project uses a **two-trunk** model: a stable `main` and an integration
 `test`. Contributors never touch `main` directly — it is promoted from `test`
 automatically once CI is green.
 
@@ -9,15 +9,14 @@ contributors  ->  feature/*  ->  PR into test  ->  CI green  ->  merged into tes
                                                                        |
                                                           automated PR test -> main
                                                                        |
-                                                                  CI green
-                                                                       v
                                                                 main (stable)
 ```
 
 - **`main`** — stable. Releases are tagged from here. Never PR directly into it.
 - **`test`** — integration. All contributor PRs target `test`.
-- **`feature/*`** — short-lived topic branches off `test`
-  (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `ci/`, `test/`, `perf/`).
+- **`feature/*`** — short-lived topic branches off `test`, named as Conventional
+  Branches (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`, `ci/`, `test/`,
+  `perf/`, `style/`, `build/`, `revert/`).
 
 When CI on `test` is green, [`promote-to-main.yml`](../.github/workflows/promote-to-main.yml)
 opens (or refreshes) a single PR from `test` into `main`. Maintainers review and
@@ -27,54 +26,43 @@ merge it to ship.
 
 ## One-time maintainer setup
 
-The automation is **inert until these are configured.** Do all three right after
-creating the repo from the template.
+Three quick steps right after creating the repo — no tokens or secrets needed.
 
 ### 1. Create the `test` branch
 
-GitHub's "create from template" only copies the default branch (`main`). Create
-`test` from `main` and push it:
+The repo ships with `main` only. Create `test` from it and push:
 
 ```sh
 git switch -c test
 git push -u origin test
 ```
 
-> `scripts/init.sh` offers to do this for you when it finishes.
+### 2. Allow Actions to open the promotion PR
 
-### 2. Add the `PROMOTE_TOKEN` secret
+The promotion workflow uses the built-in `GITHUB_TOKEN`. Enable it to open PRs:
 
-`promote-to-main.yml` creates the promotion PR with a Personal Access Token, not
-the default `GITHUB_TOKEN`. The default token (a) can't open PRs when "Allow
-GitHub Actions to create and approve pull requests" is off, and (b) wouldn't
-trigger the required CI/commitlint checks on the PR it opens, leaving it
-permanently un-mergeable.
+**Settings → Actions → General → Workflow permissions →**
+check **"Allow GitHub Actions to create and approve pull requests"**.
 
-1. Create a **fine-grained PAT** scoped to this repo with
-   **Contents: Read** and **Pull requests: Read and write**.
-2. Add it under **Settings → Secrets and variables → Actions →
-   New repository secret**, named exactly **`PROMOTE_TOKEN`**.
+> Note: a PR opened by `GITHUB_TOKEN` does not re-trigger CI on the promotion PR
+> itself — that's fine, because CI already passed on `test` before the workflow
+> fired. So don't make CI a *required status check* on the promotion PR; rely on
+> the `test` gate instead (next step).
 
-### 3. Protect `main` (and optionally `test`)
+### 3. Protect `main`
 
 Under **Settings → Branches → Branch protection rules**, add a rule for `main`:
 
 - [ ] **Require a pull request before merging.**
-- [ ] **Require status checks to pass before merging.** Add the CI checks as
-      required (use the check *display names*, e.g. `Repo hygiene`, plus each
-      stack job you enabled like `Build & test (node)`, and `Validate PR title`
-      from the Commitlint workflow).
 - [ ] **Allowed merge methods: Merge commit only** — disable Squash and Rebase,
-      so every PR lands as a merge commit and history stays fully traceable.
+      so every PR lands as a merge commit and history stays traceable.
 - [ ] **Do not require linear history** — the model relies on merge commits.
-- [ ] **Restrict who can push to matching branches** — allow only
-      `github-actions[bot]` (and yourself) so the promotion automation can push
-      while everyone else stays PR-only.
-- [ ] If you're the sole maintainer, **do not** require approval from a separate
-      reviewer — that would block you from merging your own promotion PRs.
+- [ ] If you're the sole maintainer, **do not** require a separate reviewer —
+      that would block you from merging your own promotion PRs.
 
-The same rule on `test` is optional but recommended (require PR + CI green) so
-nothing can bypass the `test → main` chain.
+Optionally add a rule on `test` (require PR + require the CI checks `Repo
+hygiene`, `Conventional branch name`, `Build & test`, and `Validate PR title`)
+so nothing bypasses the `test → main` chain.
 
 ---
 

@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # GitHub Actions used in our workflows. Grouped so action bumps land as a
-  # small handful of PRs instead of one-per-action. PRs target `test` so they
-  # flow through the same test -> main promotion chain as everything else.
+  # GitHub Actions used in our workflows. Always applicable. Grouped so action
+  # bumps land as a small handful of PRs instead of one-per-action. PRs target
+  # `test` so they flow through the same test -> main promotion chain.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -20,7 +20,56 @@ updates:
         patterns:
           - "*"
 
-  # __STACK_UPDATES__
-  # scripts/init.sh replaces the line above with a dependabot block for each
-  # language stack you select (npm, pip, gomod, cargo, …). Leave the marker
-  # in place until then.
+  # ---------------------------------------------------------------------------
+  # Add a language ecosystem by uncommenting the matching block below once your
+  # project has that manifest. Dependabot doesn't auto-detect, so keeping these
+  # commented means zero noise on an empty repo and no conflict with any stack.
+  # ---------------------------------------------------------------------------
+
+  # Node (package.json)
+  # - package-ecosystem: npm
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+  #   target-branch: test
+  #   commit-message:
+  #     prefix: "chore(deps)"
+  #     include: scope
+  #   labels: [dependencies, javascript]
+
+  # Python (requirements.txt / pyproject.toml)
+  # - package-ecosystem: pip
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+  #   target-branch: test
+  #   commit-message:
+  #     prefix: "chore(deps)"
+  #     include: scope
+  #   labels: [dependencies, python]
+
+  # Go (go.mod)
+  # - package-ecosystem: gomod
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+  #   target-branch: test
+  #   commit-message:
+  #     prefix: "chore(deps)"
+  #     include: scope
+  #   labels: [dependencies, go]
+
+  # Rust (Cargo.toml)
+  # - package-ecosystem: cargo
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+  #   target-branch: test
+  #   commit-message:
+  #     prefix: "chore(deps)"
+  #     include: scope
+  #   labels: [dependencies, rust]

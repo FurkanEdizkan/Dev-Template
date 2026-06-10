@@ -6,6 +6,11 @@ name: CI
 #
 # Runs on every push/PR to `main` and `test` with no path filter — required
 # status checks must report on docs-only PRs too, or those PRs can't merge.
+#
+# This template is clone-and-go and tool-agnostic: `build-test` runs your
+# project's own `scripts/ci.sh` if it exists, else passes as a green no-op. The
+# template makes no assumption about language or layout, so an empty repo is
+# green and nothing conflicts with whatever stack you add later.
 
 on:
   push:
@@ -35,23 +40,49 @@ jobs:
           fi
           echo "No conflict markers."
 
-      - name: No unfilled template placeholders
+  branch-name:
+    name: Conventional branch name
+    runs-on: ubuntu-latest
+    # Branch names only matter for contributor PRs. Skip on pushes.
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Validate head branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
         run: |
-          # On an uninitialized template copy (.template-marker still present)
-          # this check is skipped. Once scripts/init.sh has run, the marker is
-          # gone and any leftover placeholder fails CI. The pattern only matches
-          # ALL_CAPS tokens wrapped in double braces, so GitHub Actions
-          # expression syntax is ignored.
-          if [ -f .template-marker ]; then
-            echo "Uninitialized template — skipping placeholder check."
-            exit 0
-          fi
-          if grep -RInE '\{\{[A-Z0-9_]+\}\}' --exclude-dir=.git .; then
-            echo "::error::Unfilled template placeholders found — run scripts/init.sh or fill them in." >&2
+          # Long-lived trunks and bot branches are exempt from the convention.
+          case "$BRANCH" in
+            main|test|dependabot/*)
+              echo "Exempt branch '$BRANCH' — skipping."
+              exit 0
+              ;;
+          esac
+          # Conventional Branch: <type>/<description>, optionally issue-numbered,
+          # lowercase + hyphen/dot/underscore. Types mirror .commitlintrc.yaml.
+          if echo "$BRANCH" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9._-]+$'; then
+            echo "Branch '$BRANCH' follows the Conventional Branch format."
+          else
+            echo "::error::Branch '$BRANCH' is not a Conventional Branch. Use <type>/<description>, e.g. feat/add-login or fix/null-crash. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert." >&2
             exit 1
           fi
-          echo "No template placeholders remaining."
 
-  # __STACK_JOBS__
-  # scripts/init.sh replaces the line above with one build/test job per language
-  # stack you select. Until then, "Repo hygiene" is the only required check.
+  build-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      # Tool-agnostic by design: the template makes no assumption about your
+      # language, framework, or layout (single app, monorepo, backend+frontend,
+      # desktop, TUI, …). Your project owns `scripts/ci.sh` and decides what
+      # "build & test" means there. Until that file exists, this is a green
+      # no-op, so a freshly-cloned repo passes CI with nothing to configure.
+      - name: Run project CI entrypoint
+        run: |
+          if [ -f scripts/ci.sh ]; then
+            echo "Running scripts/ci.sh"
+            bash scripts/ci.sh
+          else
+            echo "No scripts/ci.sh — nothing to build yet (green no-op)."
+            echo "Copy scripts/ci.sh.example to scripts/ci.sh and add your build/test commands."
+          fi

@@ -1,90 +1,69 @@
-# Contributing to {{PROJECT_NAME}}
+# Contributing
 
-Thanks for your interest in {{PROJECT_NAME}}! This document explains how to set
-up your environment, the branching model, and the rules we ask contributors to
-follow.
-
-## Code of conduct
-
-By participating you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
-Be kind. Assume good faith.
+Thanks for contributing! This document covers the branching model and the two
+conventions we enforce. It applies to human and AI contributors alike (agents:
+see also [AGENTS.md](AGENTS.md)).
 
 ## Getting started
 
 ```sh
-git clone https://github.com/{{OWNER}}/{{PROJECT_SLUG}}.git
-cd {{PROJECT_SLUG}}
+git clone https://github.com/<owner>/<repo>.git
+cd <repo>
 git checkout test          # always branch off test, never main
 git switch -c feat/my-thing
-
-# Install dependencies and run the checks for your stack, e.g.:
-#   Node:   npm install && npm test
-#   Python: pip install -e ".[dev]" && pytest
-#   Go:     go build ./... && go test ./...
-#   Rust:   cargo build && cargo test
-#   C++:    cmake -B build && cmake --build build && ctest --test-dir build
 ```
 
-> Replace the commands above with the real ones for this project, and keep them
-> in sync with `.github/workflows/ci.yml` so "green locally" means "green in CI".
+Run the project's checks before you push. Build/test live in a single
+tool-agnostic entrypoint, `scripts/ci.sh`, which CI runs on every push/PR — so
+running it locally reproduces CI exactly:
 
-## Branching model
+```sh
+bash scripts/ci.sh
+```
 
-{{PROJECT_NAME}} uses a **two-trunk** model.
+If the project hasn't created it yet, copy the reference and fill in your
+commands (it's just shell — any language or layout):
+
+```sh
+cp scripts/ci.sh.example scripts/ci.sh
+```
+
+## Branching model — two trunks
 
 ```text
-contributors  ->  feature/*  ->  PR into test  ->  CI green  ->  merged into test
-                                                                       |
-                                                          automated PR test -> main
-                                                                       |
-                                                                  CI green
-                                                                       v
-                                                                main (stable)
+contributors -> feature/* -> PR into test -> CI green -> merged into test
+                                                               |
+                                                  automated PR test -> main
+                                                               |
+                                                          main (stable)
 ```
 
-- **`main`** is the stable branch. Releases are tagged from `main`. **Never**
-  open a PR directly into `main`.
+- **`main`** is stable; releases are tagged from it. **Never** PR directly into `main`.
 - **`test`** is the integration branch. All contributor PRs target `test`.
-- A GitHub workflow opens (or refreshes) a PR from `test` into `main` whenever
-  CI on `test` is green. Maintainers review and merge that PR to ship.
+- When CI on `test` is green, a workflow opens/refreshes a `test → main` PR for a
+  maintainer to merge. See [docs/BRANCHING.md](docs/BRANCHING.md).
 
-See [docs/BRANCHING.md](docs/BRANCHING.md) for the full model and the
-branch-protection settings maintainers must configure.
+## The two conventions (enforced in CI)
 
-## Pull request workflow
+### Conventional Branches
 
-1. Create a topic branch off `test`. Use prefixes: `feat/`, `fix/`, `docs/`,
-   `refactor/`, `chore/`, `ci/`, `test/`, `perf/`.
-2. Make your changes. Add or update tests.
-3. Ensure the project's lint + test commands pass locally.
-4. Push and open a PR **into `test`**. Fill out the PR template.
-5. Address review feedback. CI must be green before merge.
-6. Maintainers merge with a merge commit (not squash). Your PR title becomes the
-   merge commit message, so it must follow Conventional Commits — and because
-   every commit on your branch is preserved in history, write those cleanly and
-   Conventionally too.
-
-Read [docs/PR_GUIDELINES.md](docs/PR_GUIDELINES.md) for the full checklist.
-
-## Commit messages
-
-We follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
-
-Format:
+Name branches `<type>/<short-description>`, lowercase and hyphen-separated:
 
 ```text
-<type>(<scope>): <subject>
-
-[optional body]
-
-[optional footer(s)]
+feat/add-login   fix/null-crash   docs/clarify-setup   refactor/extract-client
 ```
 
-Allowed `type`s: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
-`build`, `ci`, `chore`, `revert`.
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`,
+`ci`, `chore`, `revert`.
 
-The scope is optional and free-form — use the area of the codebase you touched
-(`api`, `ui`, `core`, `deps`, `ci`, `docs`, …).
+### Conventional Commits
+
+PR titles (and commits) follow
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+<type>(<optional scope>): <subject>
+```
 
 Examples:
 
@@ -92,24 +71,13 @@ Examples:
 - `fix(ui): crash on empty results list`
 - `docs: clarify local setup steps`
 
-Breaking changes use `!` and a `BREAKING CHANGE:` footer:
+Breaking changes use `!` and a `BREAKING CHANGE:` footer. PR titles are validated
+against [`.commitlintrc.yaml`](.commitlintrc.yaml) by the **Commitlint** workflow.
 
-```text
-feat(api)!: rename `path` field to `source`
+## Pull request workflow
 
-BREAKING CHANGE: clients must update the field name.
-```
-
-PR titles are validated against `.commitlintrc.yaml` by the **Commitlint**
-workflow.
-
-## Testing
-
-- Keep tests close to the code they cover.
-- Prefer small, real fixtures over heavy mocks when verifying behavior.
-- Add a regression test with every bug fix.
-
-## Reporting bugs / requesting features
-
-Use the GitHub issue templates. Include your OS, the project version or commit,
-and clear reproduction steps.
+1. Branch off `test` with a Conventional Branch name.
+2. Make one logical change. Add or update tests.
+3. Ensure lint + tests pass locally.
+4. Open a PR **into `test`** with a Conventional Commit title. Fill out the template.
+5. Get CI green and address review. Maintainers merge with a **merge commit**.

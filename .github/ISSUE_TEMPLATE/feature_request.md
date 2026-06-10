@@ -11,7 +11,7 @@ labels: enhancement
 
 ## Proposal
 
-<!-- What should {{PROJECT_NAME}} do? Sketch the user flow if it's a UI change. -->
+<!-- What should the project do? Sketch the user flow if it's a UI change. -->
 
 ## Alternatives considered
 
