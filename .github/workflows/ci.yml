@@ -30,7 +30,7 @@ jobs:
     name: Repo hygiene
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: No merge conflict markers
         run: |
@@ -70,7 +70,7 @@ jobs:
     name: Build & test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Tool-agnostic by design: the template makes no assumption about your
       # language, framework, or layout (single app, monorepo, backend+frontend,
